@@ -11,10 +11,20 @@ export function parseTableFile(file) {
 
     reader.onload = (ev) => {
       try {
-        // 用 ArrayBuffer 读取原始字节，type: 'array' 让 xlsx 直接按字节解析，
-        // 避免 readAsBinaryString 把 UTF-8 中文按 Latin1 拆散导致乱码
-        const buffer = ev.target.result
-        const workbook = XLSX.read(buffer, { type: 'array' })
+        const buffer = ev.target.result // ArrayBuffer 原始字节
+        const name = file.name.toLowerCase()
+
+        let workbook
+        if (name.endsWith('.csv')) {
+          // CSV 是纯文本：先用 UTF-8 解码成字符串，再交给 xlsx。
+          // 直接按字节解析会被 xlsx 按 Latin1 拆散，中文就会乱码。
+          const text = new TextDecoder('utf-8').decode(buffer)
+          workbook = XLSX.read(text, { type: 'string' })
+        } else {
+          // xlsx / xls 是 zip 二进制，按字节解析
+          workbook = XLSX.read(buffer, { type: 'array' })
+        }
+
         const sheetName = workbook.SheetNames[0]
         const sheet = workbook.Sheets[sheetName]
 
