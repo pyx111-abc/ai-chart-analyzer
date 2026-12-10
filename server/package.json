@@ -1,0 +1,17 @@
+{
+  "name": "ai-chart-analyzer-server",
+  "version": "0.1.0",
+  "description": "轻量后端代理：转发 LLM 请求并保护 API Key（AI 图表分析 Demo）",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node --watch index.js"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0"
+  }
+}
