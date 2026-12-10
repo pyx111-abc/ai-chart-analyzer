@@ -11,8 +11,10 @@ export function parseTableFile(file) {
 
     reader.onload = (ev) => {
       try {
-        // type: 'binary' 读取为二进制字符串，xlsx 同时支持 .csv / .xlsx
-        const workbook = XLSX.read(ev.target.result, { type: 'binary' })
+        // 用 ArrayBuffer 读取原始字节，type: 'array' 让 xlsx 直接按字节解析，
+        // 避免 readAsBinaryString 把 UTF-8 中文按 Latin1 拆散导致乱码
+        const buffer = ev.target.result
+        const workbook = XLSX.read(buffer, { type: 'array' })
         const sheetName = workbook.SheetNames[0]
         const sheet = workbook.Sheets[sheetName]
 
@@ -33,6 +35,6 @@ export function parseTableFile(file) {
     }
 
     reader.onerror = () => reject(new Error('文件读取失败'))
-    reader.readAsBinaryString(file)
+    reader.readAsArrayBuffer(file)
   })
 }
